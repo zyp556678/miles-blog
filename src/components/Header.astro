@@ -1,4 +1,7 @@
 ---
+import Moon from '@lucide/astro/icons/moon';
+import Sun from '@lucide/astro/icons/sun';
+
 const path = Astro.url.pathname;
 const items = [
   { href: '/', label: '首页' },
@@ -13,8 +16,8 @@ const isActive = (href) =>
 <header class="site-header">
   <div class="shell nav">
     <a class="brand" href="/" aria-label="Miles Notes 首页">
-      <span class="brand-mark">MILES</span>
-      <span class="brand-sub">Notes / 个人博客</span>
+      <span class="signature" aria-hidden="true"></span>
+      <span class="brand-name">Notes</span>
     </a>
 
     <nav aria-label="主导航">
@@ -29,8 +32,114 @@ const isActive = (href) =>
       </ul>
     </nav>
 
-    <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深浅色模式">
-      DARK
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="深色模式" aria-pressed="false">
+      <Moon class="moon" stroke-width={1.35} aria-hidden="true" />
+      <Sun class="sun" stroke-width={1.4} aria-hidden="true" />
     </button>
   </div>
 </header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--paper) var(--paper-grain);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(18px, 3.2vw, 54px);
+    min-height: var(--nav-height);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.28em;
+    margin-right: auto;
+    font: 400 clamp(24px, 2vw, 34px)/1 Georgia, 'Times New Roman', serif;
+    letter-spacing: -0.045em;
+    text-decoration: none;
+  }
+
+  .signature {
+    width: 4em;
+    aspect-ratio: 536 / 161;
+    background-color: var(--accent);
+    mask: url('/miles-signature.webp') center / contain no-repeat;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: clamp(18px, 3.2vw, 54px);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-links a {
+    display: grid;
+    align-items: center;
+    position: relative;
+    min-height: calc(var(--nav-height) - 1px);
+    font-size: clamp(16px, 1.3vw, 22px);
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+
+  .nav-links a[aria-current]::after {
+    content: '';
+    position: absolute;
+    inset: auto -0.22em -1px;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 -4px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .theme-toggle :global(svg) {
+    width: clamp(24px, 1.95vw, 33px);
+    height: auto;
+  }
+
+  .theme-toggle :global(.sun),
+  :global(html[data-theme="dark"]) .theme-toggle :global(.moon) { display: none; }
+  :global(html[data-theme="dark"]) .theme-toggle :global(.sun) { display: block; }
+
+  .nav-links a:hover,
+  .theme-toggle:hover { color: var(--accent); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.first-visit) .signature {
+      animation: write-in 750ms var(--ease) both;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .nav { gap: 10px; }
+    .brand { font-size: clamp(17px, 4.8vw, 21px); }
+    .signature { width: 3.6em; }
+    .nav-links { gap: 3vw; }
+    .nav-links a { font-size: 14px; }
+    .theme-toggle { margin-right: -10px; }
+    .theme-toggle :global(svg) { width: 22px; }
+  }
+
+  @media (max-width: 365px) {
+    .brand-name { display: none; }
+  }
+</style>

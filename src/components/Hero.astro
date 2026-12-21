@@ -1,0 +1,97 @@
+<section class="hero" aria-labelledby="home-title">
+  <div class="intro">
+    <h1 id="home-title">先写下来，<br />再<span>慢慢变好</span>。</h1>
+    <p>我是 Miles Zhang，在哈尔滨读软件工程。<br />这里写技术笔记、项目复盘和生活随笔。</p>
+  </div>
+  <img
+    class="bridge"
+    src="/songhua-bridge.webp"
+    width="915"
+    height="414"
+    fetchpriority="high"
+    alt="松花江铁路桥与哈尔滨天际线的蓝墨水速写"
+  />
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: 39.5% 60.5%;
+    align-items: start;
+    padding-block: clamp(38px, 3.55vw, 60px) clamp(22px, 1.6vw, 28px);
+  }
+
+  .intro {
+    padding-left: min(1.1vw, 18px);
+  }
+
+  h1 {
+    font: 500 min(5.35vw, 5.625rem)/1.23 var(--font-display);
+    letter-spacing: 0.04em;
+  }
+
+  h1 span {
+    position: relative;
+    display: inline-block;
+  }
+
+  h1 span::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -0.2em;
+    height: 0.25em;
+    background-color: var(--accent);
+    mask: url('/ink-stroke.webp') center / 100% 100% no-repeat;
+  }
+
+  p {
+    color: var(--ink-2);
+    font-size: clamp(15px, 1.5vw, 25px);
+    margin: clamp(24px, 2.75vw, 46px) 0 0;
+    letter-spacing: 0.055em;
+    line-height: 1.72;
+  }
+
+  .bridge {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  :global(html[data-theme="dark"]) .bridge {
+    filter: contrast(0.52) brightness(2.05);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.first-visit) h1 span::after {
+      animation: write-in 550ms var(--ease) 400ms both;
+    }
+
+    :global(.first-visit) .bridge {
+      animation: develop 950ms ease-out both;
+    }
+  }
+
+  @keyframes develop {
+    from { opacity: 0.15; }
+    to { opacity: 1; }
+  }
+
+  @media (max-width: 940px) {
+    .hero { grid-template-columns: 45% 55%; align-items: center; }
+    .intro { padding-left: 0; }
+    p { font-size: 14px; letter-spacing: 0; }
+  }
+
+  @media (max-width: 720px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      padding-block: 32px 24px;
+    }
+
+    h1 { font-size: clamp(2.25rem, 12.3vw, 3.5rem); }
+    p { margin-top: 20px; font-size: clamp(14px, 3.9vw, 17px); }
+    .bridge { max-width: 480px; justify-self: center; }
+  }
+</style>

@@ -24,29 +24,46 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    <meta name="theme-color" content="#f4f1ea" />
+    <meta name="theme-color" content="#f9f5ee" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{pageTitle}</title>
 
     <script is:inline>
       (() => {
-        const stored = localStorage.getItem('miles-notes-theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (stored === 'dark' || (!stored && prefersDark)) {
-          document.documentElement.dataset.theme = 'dark';
+        const root = document.documentElement;
+        const themeKey = 'miles-notes-theme';
+        const system = window.matchMedia('(prefers-color-scheme: dark)');
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        let preference;
+        try {
+          preference = localStorage.getItem(themeKey);
+          if (location.pathname === '/' && !sessionStorage.getItem('miles-signature-seen')) {
+            sessionStorage.setItem('miles-signature-seen', '1');
+            root.classList.add('first-visit');
+          }
+        } catch {
+          // Storage can be disabled even when scripts are allowed.
         }
+
+        function applyTheme() {
+          const dark = preference ? preference === 'dark' : system.matches;
+          root.dataset.theme = dark ? 'dark' : 'light';
+          themeColor.content = dark ? '#17191d' : '#f9f5ee';
+          document.querySelector('[data-theme-toggle]')?.setAttribute('aria-pressed', String(dark));
+        }
+
+        applyTheme();
+        system.addEventListener('change', applyTheme);
         document.addEventListener('DOMContentLoaded', () => {
-          const button = document.querySelector('[data-theme-toggle]');
-          const label = () => {
-            if (button) button.textContent = document.documentElement.dataset.theme === 'dark' ? 'LIGHT' : 'DARK';
-          };
-          label();
-          button?.addEventListener('click', () => {
-            const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-            if (next === 'dark') document.documentElement.dataset.theme = 'dark';
-            else delete document.documentElement.dataset.theme;
-            localStorage.setItem('miles-notes-theme', next);
-            label();
+          applyTheme();
+          document.querySelector('[data-theme-toggle]').addEventListener('click', () => {
+            preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            try {
+              localStorage.setItem(themeKey, preference);
+            } catch {
+              // Keep the current page usable without persistent storage.
+            }
           });
         });
       })();
@@ -58,8 +75,5 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <slot />
     </main>
     <Footer />
-    <script>
-      import '../scripts/micro-interactions.js';
-    </script>
   </body>
 </html>
